@@ -1,24 +1,35 @@
 \chapter*{Preface}
 \addcontentsline{toc}{chapter}{Preface} % Add the preface to the table of contents as a chapter
 
-Designing a high-performing Alfresco platform starts with accurate infrastructure sizing. 
-Functional requirements, document volumes and usage patterns differ widely from one project
- to another, making any "\textbf{one-size-fits-all}" approach unrealistic. \\ Yet, across these variations,
-  a set of consistent principles and steps can be applied to structure a sound, methodical
-   and practical sizing effort.
 
-This preface introduces a guide built to support that approach. It provides a straightforward and operational method to estimate the resources required 
+
+This document is a partial extract of the full methodology used to size an Alfresco platform. It is not 
+the complete version. Its purpose is to introduce the approach, the reasoning and the key inputs required 
+to size an Alfresco installation, without going into every technical detail.
+
+The full sizing framework is reserved for consulting engagements, where each layer of the platform is 
+analysed in depth and validated through dedicated benchmarks. Those advanced topics are therefore not 
+covered in this draft. They include, among others:
+
 \begin{itemize}
-	\item CPU
-	\item memory
-	\item storage
-	\item application components
+	\item database analysis tools and diagnostic queries
+	\item sizing of user-facing repository nodes
+	\item transformation and cache considerations
+	\item dedicated tracking instances
+	\item bulk ingestion nodes
+	\item content store sizing
+	\item all Solr sizing options and search-tier architectures
+	\item memory and CPU guidelines for indexing
+	\item real-life sizing examples and benchmark-driven validation
+	\item C.A.R. methodology and long-term capacity forecasting
 \end{itemize}
-and to assess the expected load across the various layers of the solution, from the Repository and indexing to transformations and the Share interface.
 
-The recommendations presented here draw primarily from real-world project experience and aim to offer a reproducible framework for defining an architecture capable of meeting performance and scalability requirements.
+What you will find here is the foundation: the way we look at functional inputs, how we interpret usage patterns, 
+and how these elements guide the architecture and sizing decisions. This preview is meant to give you a clear 
+understanding of the logic behind the process, even though the full technical depth is intentionally not included.
 
-This guide is intended for Alfresco administrators and architects involved in operating, scaling and sizing their infrastructure. By the end of the document, they will have the essential foundations to evaluate their needs, make informed decisions and build a platform that can sustainably support the expected usage
+For a complete and authoritative sizing, the full methodology is applied on a project-by-project basis and refined 
+through performance testing on dedicated environments.
 
 \begin{flushright}
 	\textit{Nabil Laabid}

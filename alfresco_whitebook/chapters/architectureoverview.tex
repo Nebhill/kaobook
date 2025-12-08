@@ -1,0 +1,56 @@
+\setchapterpreamble[u]{\margintoc}
+\chapter{Reference Architecture Overview}
+\labch{architecture-overview}
+
+
+This chapter provides an overview of each technical layer that composes an Alfresco platform. 
+For each layer, we highlight the role it plays, the main sizing drivers and the typical 
+recommendations that help achieve a stable and scalable architecture.
+
+\section{Reference Architecture Overview}
+
+The architecture shown in the diagram follows several Alfresco best practices. 
+It illustrates a horizontally scalable setup with at least two user-facing Alfresco nodes, 
+dedicated tracking repositories located next to the Solr servers, and a separate node reserved 
+for bulk ingestion.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{images/architecture-overview.png}
+	\caption{Alfresco Reference Architecture Overview}
+	\labfig{architecture-overview}
+\end{figure}
+
+This structure allows horizontal and vertical scaling, separates responsibilities and avoids 
+bottlenecks.\sidenote{In the next sections, we’ll look at each layer in more detail and link 
+the sizing variables to the information gathered earlier.} 
+
+\section{Application Layer}
+
+Sizing an \Option{Alfresco} environment requires looking at all the layers that make up the platform.
+By the end of this section, you should have a clear picture of the role each layer plays and 
+how it affects overall sizing.
+
+The six layers we focus on are:
+
+\begin{itemize}
+	\item Database layer
+	\item Content store layer
+	\item Repository layer – user-facing nodes 
+	\item Repository layer – dedicated tracking nodes
+	\item Repository layer – bulk ingestion nodes
+	\item Solr layer
+\end{itemize}
+
+In the next chapter, we walk through each of these six layers.
+We do not cover the client layer (\Option{Alfresco Share} or custom clients), as it usually accounts for 
+less than ten percent of the total server load.
+
+One element that cuts across every layer is the use case. Understanding what the system is meant 
+to support is essential; without that context, sizing quickly becomes guesswork and may ignore 
+important details that sit behind the surface.
+A clear understanding of the use case also helps build reasonable assumptions when some sizing 
+inputs are missing.
+
+
+

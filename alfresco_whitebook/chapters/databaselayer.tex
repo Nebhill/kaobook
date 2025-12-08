@@ -1,0 +1,376 @@
+\setchapterpreamble[u]{\margintoc}
+\chapter{Database Layer}
+\labch{database-layer}
+
+\section{Database layer sizing}
+
+The Alfresco database and the file system that hosts the content store are essentially 
+the brain and the heart of the platform. They are the two most critical layers of any 
+Alfresco architecture. If either of them performs poorly, everything above will suffer.
+For projects with high concurrency or heavy activity, an active–active database cluster 
+with at least two machines is often worth considering.
+
+The main throughput factor for the database layer is the number of transactions per 
+second.
+In a transactional system, the two elements that influence performance the most are 
+the database files and the log file. 
+Both depend on disk I/O, which is slow compared to CPU or memory access.
+
+In the worst cases (very large databases dealing with a large volume of documents) 
+the database may be too big to fit meaningfully in cache. This can lead to a situation 
+where each request results in a physical disk access.
+
+When the database and the log file sit on the same disk, a single transaction may 
+trigger several file system operations, such as:
+
+
+\begin{itemize}
+	\item seeking to the database file
+	\item reading the database file
+	\item seeking to the log file
+	\item writing to the log
+	\item flushing the log to disk
+	\item updating log metadata
+	\item writing the metadata
+	\item flushing the metadata to disk
+\end{itemize}
+
+Faster disks help, but they are not the only solution. There are many ways to increase 
+transactional throughput, both by scaling up and scaling out. What matters most is that 
+the database is sized and tuned for the actual use case.
+
+To estimate how much space an Alfresco database will need, we ran a series of tests by 
+creating content and metadata on an empty repository and measuring the resulting database 
+growth.
+
+A few points are important to keep in mind:
+
+\begin{itemize}
+	\item Content itself is not stored in the database; it is stored on disk.
+	\item Database size does not depend on the size of the documents or their content.
+	\item Database size does depend on the number and type of metadata fields associated with those documents.
+\end{itemize}
+
+The following factors influence the approximate size of an Alfresco database:
+
+\begin{itemize}
+	\item number of metadata fields
+	\item permission model
+	\item number of folders
+	\item number of documents
+	\item number of versions
+	\item number of users
+\end{itemize}
+
+For our tests, we performed a bulk import with the following data:
+
+\begin{table}[h]
+\rowcolors{2}{gray!10}{white}
+\centering
+\begin{tabular}{p{6cm} p{6cm}}
+\toprule
+\textbf{Document creation method} & \textbf{In-place bulk upload} \\
+\midrule
+
+Number of documents ingested & 148 \\[6pt]
+Total size of documents & 929.14 MB \\[6pt]
+Number of metadata fields per document & 13 fields \\[6pt]
+Total number of metadata fields & 1924 \\[4pt]
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table below shows the types of documents and its average sizes
+
+\begin{table}[h]
+\rowcolors{2}{gray!10}{white}
+\centering
+\begin{tabular}{p{6cm} p{2.5cm} p{3cm}}
+\toprule
+\textbf{Document Type} & \textbf{Extension} & \textbf{Average Size (KB)} \\
+\midrule
+
+MS Word Document & .doc & 1024 \\[6pt]
+Excel Sheet & .xls & 800 \\[6pt]
+PDF Document & .pdf & 10240 \\[6pt]
+PowerPoint Presentation & .ppt & 5120 \\[6pt]
+JPG Image & .jpg & 2048 \\[4pt]
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+By looking at the diagram below, we can see that the database indexes grow faster 
+than the data itself. \\ Based on the growth pattern of the database, we’ve estimated 
+that each metadata field occupies roughly 5.5 KB in the Alfresco database.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{images/database-size-growth.png}
+	\caption{Alfresco Database Size Growth vs Number of Metadata Fields}
+	\labfig{database-size-growth}
+\end{figure}	
+
+Also interesting is to verify the tables that grow in size (\textit{KB}) after the content ingestion.
+
+\clearpage
+
+Note that we are not applying any permission.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{images/database-tables-growth.png}
+	\caption{Alfresco Database Tables Size Growth after Content Ingestion}
+	\labfig{database-tables-growth}
+\end{figure}
+
+\section{Database Key Questions for Your Project}
+
+To size the database correctly, you first need to gather the information that has the biggest impact 
+on its growth and performance.
+
+The following questions help establish a realistic sizing baseline:
+
+\begin{itemize}
+	\item The estimated number of Alfresco users
+	\item The estimated number of groups
+	\item The expected number of documents after the first year
+	\item The document growth rate
+	\item The average number of versions per document
+	\item The average number of metadata fields per document
+	\item The estimated number of folders
+	\item The average number of metadata fields per folder
+	\item The estimated number of concurrent users
+	\item Are folder-based permissions used and inherited by child documents
+\end{itemize}
+
+Answering these questions will help you build a solid foundation for sizing the database layer 
+of your Alfresco deployment.
+
+\clearpage
+
+\section{Database Sizing Formulas}
+
+To estimate the database size, start by gathering the following values:
+
+\begin{description}
+	\item[DV] — average number of document versions
+	\item[F] — estimated number of folders
+	\item[FA] — number of metadata fields per folder (standard + custom)
+	\item[D] — estimated number of documents (multiplied by the average number of versions)
+	\item[DA] — number of metadata fields per document (standard + custom) 
+\end{description}
+
+From these inputs, you can estimate the number of records stored in the main Alfresco tables:
+
+\begin{definition}[alf\_node]
+The number of records stored in the \texttt{alf\_node} table is given by:
+\[
+    TN = F + D \times DV
+\]
+where $F$ is the number of folders, $D$ is the number of documents 
+(including versions), and $DV$ is the average number of versions.
+\end{definition}
+
+\marginnote{
+    \textbf{alf\_node formula}\\[4pt]
+}
+
+
+\begin{definition}[node\_properties]
+The number of records stored in the \texttt{node\_properties} table is:
+\[
+    TNP = F \times FA + D \times DA
+\]
+where $F$ is the number of folders, $FA$ the number of metadata fields per folder,
+$D$ the number of documents (including versions), and $DA$ the number of metadata fields per document.
+\end{definition}
+\marginnote{
+	\textbf{node\_properties formula}\\[4pt]
+}
+
+\begin{definition}[node\_status]
+The number of records stored in the \texttt{node\_status} table is:
+\[
+    TNS = F + D
+\]
+with $F$ the folder count and $D$ the number of documents.
+\end{definition}
+\marginnote{
+	\textbf{node\_status formula}\\[4pt]
+}
+
+\begin{definition}[alf\_acl\_member]
+Assuming permissions are assigned at the folder level and inherited by documents, the number of
+records in \texttt{alf\_acl\_member} is:
+\[
+    TP = D
+\]
+where $D$ is the total number of documents.
+\end{definition}
+\marginnote{
+	\textbf{alf\_acl\_member formula}\\[4pt]
+}
+
+\begin{definition}[Total database records]
+The approximate total number of database records is the sum of all table estimates:
+\[
+    TRDB = TN + TNP + TNS + TP
+\]
+\end{definition}
+\marginnote{
+	\textbf{Total database records formula}\\[4pt]
+}
+Where:
+\begin{itemize}
+	\item $TRDB$ = total number of database records
+	\item $TN$ = total records in \texttt{alf\_node}
+	\item $TNP$ = total records in \texttt{node\_properties}
+	\item $TNS$ = total records in \texttt{node\_status}
+	\item $TP$ = total records in \texttt{alf\_acl\_member}
+\end{itemize}	
+
+Finally, to estimate the database size in MB, use the following formula:
+
+\begin{definition}[Formula 1 — Record-based estimate]
+From our benchmarks, each database record occupies approximately $4.5\,\mathrm{KB}$.  
+The approximate database size is therefore:
+\[
+    \text{Database size} \approx TRDB \times 4.5\,\mathrm{KB}.
+\]
+\end{definition}
+
+\begin{definition}[Formula 2 — Metadata-based estimate]
+An alternative approach is to estimate the size based on metadata fields.  
+Each metadata field occupies about $5.5\,\mathrm{KB}$.  
+Thus:
+\[
+    \text{Database size} \approx (D \times DA + F \times FA) \times 5.5\,\mathrm{KB}.
+\]
+\end{definition}
+
+\begin{tcolorbox}[
+    colback=blue!5,
+    colframe=blue!40!black,
+    title=\textbf{Important Notes},
+    fonttitle=\bfseries,
+    coltitle=black,
+    sharp corners,
+    boxrule=0.8pt,
+    arc=2pt,
+    left=6pt,
+    right=6pt,
+    top=6pt,
+    bottom=6pt
+]
+These formulas are approximations based on benchmarks run on a vanilla Alfresco~7.3 environment.  
+
+You should also add approximately \textbf{2\,KB per user} and \textbf{5\,KB per group}.  
+
+The calculations do not include additional space for logging, rollback, redo logs or vendor-specific overhead.  
+
+Use the resulting numbers as guidance, not exact predictions.
+\end{tcolorbox}
+
+\section{Database Tuning Parameters}
+
+In a default Alfresco installation, the standard database settings are rarely sufficient for large or heavily
+used repositories. Without proper tuning, several issues may appear:
+
+\begin{itemize}
+	\item incomplete or unreliable support for \Class{ACID} transactions
+	\item \textbf{I/O bottlenecks} at the database level
+	\item long queues caused by connection pool saturation
+	\item excessive latency in \textit{active-active} clusters
+\end{itemize}
+
+Because the database operates under constant concurrent load, tuning it correctly is essential to maintain 
+good performance.
+
+\section{Database Thread Pool Configuration}
+
+By default, Alfresco allows a maximum of forty database connections. Since every Alfresco operation requires a 
+connection, this effectively caps the number of concurrent requests the system can process.
+
+Most Java application servers are configured for higher concurrency by default. Combined with background 
+threads and non-HTTP protocols, this can quickly generate contention and cause visible performance degradation.
+
+A more suitable configuration is to increase the database connection pool size to:
+
+\large{\textbf{application server worker threads + 75}}\normalsize
+
+In practice, for a standard Tomcat deployment, this often results in:
+
+\enquote{db.pool.max=275}
+
+Once the Alfresco pool is increased, the underlying database must also be configured to allow at least as many concurrent connections—ideally 10 more than Alfresco’s pool, so that administrative access remains possible even under saturation.
+
+When sizing this on the database side, always factor in the number of Alfresco nodes and calculate the total number of concurrent transactions the database must be able to handle.
+
+\section{Database Connection Validation}
+
+Alfresco does not validate connections retrieved from the pool by default. Over long uptime periods, 
+dropped or stale database connections can occur due to network glitches or DB timeout rules.
+
+Enabling validation prevents these issues. Add the following property to \Option{alfresco-global.properties}, 
+using the query that corresponds to your database engine:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{p{4cm} p{8cm}}
+\toprule
+\textbf{Database} & \textbf{Validation Query} \\
+\midrule
+MySQL        & SELECT 1 \\
+PostgreSQL   & SELECT VERSION() \\
+Oracle       & SELECT 1 FROM DUAL \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+This simple configuration greatly improves the stability of long-running systems.
+
+\section{Database Scaling}
+Alfresco relies on fast, highly transactional communication with the database. The underlying hardware 
+must therefore be healthy, responsive and capable of sustaining sustained \textbf{I/O pressure}.
+
+From field experience, the largest \Option{Alfresco repositories} usually run on Oracle, often with RAC clusters.
+If your project involves heavy concurrency or large write volumes, consider a multi-node active-active 
+configuration:
+
+\begin{itemize}
+	\item Oracle with RAC,
+	\item Microsoft SQL, MariaDB,Percona with HAProxy or a comparable clustering solution.
+\end{itemize}
+
+
+
+Choose the technology your team knows best. The most important rule is:
+
+\large\textbf{Database response times should remain at or below 4 milliseconds.}\normalsize
+
+Avoid virtualization for the database layer. Physical servers consistently deliver better stability, 
+throughput and latency for \Option{Alfresco workloads}. High availability strategies should be aligned with 
+the capabilities of the vendor or database engine you select.
+
+\section{Database Monitoring}
+
+Monitoring is vital. It identifies performance problems early and provides the data needed for 
+capacity planning. At a minimum, monitor and review:
+
+\begin{itemize}
+	\item transaction volumes
+	\item number of active connections
+	\item slow queries
+	\item execution plans
+	\item key repository queries (\textit{documents per mime type, etc.})
+	\item server health metrics: \textbf{CPU, memory, disk I/O, network}
+	\item storage growth and sizing evolution
+	\item resource usage peaks
+	\item index size and index health
+\end{itemize}
+
+Regular monitoring ensures you can detect saturation, diagnose issues and scale the \Option{database} 
+before performance deteriorates.
