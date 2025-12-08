@@ -1,0 +1,235 @@
+\setchapterpreamble[u]{\margintoc}
+\chapter{Usage Patterns and Functional Drivers}
+\labch{usage-patterns}
+
+\section{Key Sizing questions}
+
+This list captures the essential inputs for the sizing exercise. \\
+Collecting them is the mandatory first step before preparing any Alfresco sizing proposal.
+
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{gray!10}{white}
+\begin{tabular}{p{5cm} p{10cm}}
+\toprule
+{\Large \textbf{Sizing Area}} & {\Large \textbf{Question / Information}} \\
+\midrule
+
+\textbf{Use Case} &
+Collect all information on how end users and connected systems will use the solution.
+\\[12pt]
+
+\textbf{Concurrent Users} &
+Define the number of concurrent users (\textit{including system users}) and capture the expected think-time, plus average and peak usage levels.
+\\[12pt]
+
+\textbf{Repository} &
+List the document types, their average sizes, and how they are distributed in the repository (\textit{ratios}).
+\\[12pt]
+
+\textbf{Architecture} &
+Outline the architectural requirements, the role of each Alfresco component, available sizing options, high-availability and failover needs, virtualization choices, and the components used in the stack.
+\\[12pt]
+
+\textbf{Authority Structure} &
+Total users and groups, depth of the group hierarchy, and average users per group as well as groups per user.
+\\[12pt]
+
+\textbf{Operations} &
+Breakdown of read/write operations, browse–download–search split, search types (global, full-text, custom), and operational windows with average and peak load.
+\\[12pt]
+
+\textbf{Components, Protocols and API} &
+Identify the components, protocols, and APIs that will be used in the solution.
+\\[12pt]
+
+\textbf{Batch Operations} &
+Describe the number and types of batch jobs, such as workflows, scheduled tasks, and transformations.
+\\[12pt]
+
+\textbf{Customizations and Integrations} &
+Identify needed customizations and their impact, the external systems involved, and assess existing custom code for performance and optimization opportunities.
+\\[12pt]
+
+\textbf{Response Times} &
+Define response time expectations, covering average targets and maximum limits for each operation and operation type.
+\\[6pt]
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+The first three shaded rows reflect the essential inputs needed for sizing. 
+Without them, no estimate can be produced.\sidenote{If these inputs are missing, 
+initiate a brief discovery phase to clarify expected usage, validate assumptions
+ and collect enough data to build an initial sizing baseline.} It is common for
+  organizations to have limited information for the other items.
+
+\section{Use Case}
+% \labsec{does}
+
+At this stage, the goal is simply to gather everything you can about how the solution 
+will actually be used by end users. Without a clear picture of what the system is 
+meant to support, any sizing estimate risks missing important usage details that don’t 
+show up elsewhere.
+
+In some cases, you’ll realize that the solution groups together several use cases that 
+are quite different from each other. When that happens, sizing becomes harder because 
+each use case brings its own constraints.
+
+These situations are also tricky to optimize, both in terms of configuration and overall 
+architecture. When it makes sense, separating these different use cases into their own 
+deployments can be a real improvement, it lets each one be sized and tuned independently.
+
+% The \Class{kaobook} class focuses more about the document structure than 
+% about the style. Indeed, it is a well-known \LaTeX\xspace principle that 
+% structure and style should be separated as much as possible (see also 
+% \vrefsec{doesnot}). This means that this class will only provide 
+% commands, environments and in general, the opportunity to do things, 
+% which the user may or may not use. Actually, some stylistic matters are 
+% embedded in the class, but the user is able to customise them with ease.
+
+The main features are the following:
+
+% \begin{marginfigure}[-5.5cm]
+% 	\includegraphics{monalisa}
+% 	\caption[The Mona Lisa]{The Mona Lisa.\\ 
+% 	\url{https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg}}
+% 	\labfig{marginmonalisa}
+% \end{marginfigure}
+
+\section{Common use cases}
+% \labsec{doesnot}
+
+Alfresco use cases can vary a lot because the platform is so flexible. 
+Even if we can outline a few common patterns, the specifics of each 
+real-world implementation often have a big impact on both the architecture 
+and the sizing.
+
+In practice, most Alfresco solutions fall into one of two categories:
+
+\begin{description}
+	\item[Collaboration] A collaborative use case focuses on teams working 
+	together on documents: creating, editing, sharing, reviewing and tracking 
+	changes. The system needs to handle frequent user interactions, versioning 
+	activity and a steady flow of lightweight operations. Performance is 
+	mainly driven by concurrency, user experience and responsiveness during 
+	day-to-day work.
+	\vspace{6pt}
+	\item[Backend Repository] A backend repository is more about storing, 
+	organizing and delivering large volumes of documents for business 
+	applications or external systems. User interaction is usually indirect, 
+	through integrations or batch processes. The focus is on stability, 
+	throughput, indexing performance and the ability to handle heavy or 
+	automated workloads rather than interactive collaboration.
+\end{description}
+
+Below are some of the key differences we typically see across customer implementations.
+
+\begin{table}[h]
+\centering
+\rowcolors{2}{gray!10}{white}
+\begin{tabular}{p{3.5cm} p{6.5cm} p{6.5cm}}
+\toprule
+{\Large \textbf{Sizing Area}} & {\Large \textbf{Collaboration}} & {\Large \textbf{Backend Repository}} \\
+\midrule
+	\vspace{6pt}
+\textbf{Search} &
+Search typically represents only a small share of operations (roughly 5\%). &
+With very large repositories, full-text indexing and search are often not enabled. \\[10pt]
+	\vspace{6pt}
+\textbf{Permissions} &
+Permission management sits at the Alfresco level, and user/group structures tend to be complex, with users typically assigned to several groups. &
+Permissions are typically managed outside Alfresco, and the authority model is generally straightforward. \\[10pt]
+	\vspace{6pt}
+\textbf{Ingestion} &
+Ingestion is generally low, as most uploads are manual. &
+Ingestion is often a major factor and can justify having dedicated layers or nodes. \\[10pt]
+	\vspace{6pt}
+\textbf{Repository Size} &
+Repositories are generally in the small to medium range. &
+Repository sizes are generally large. \\[10pt]
+	\vspace{6pt}
+\textbf{Customization} &
+Customization levels differ, though they often concentrate on the front end (Share). &
+There’s usually a good amount of customization, and it’s becoming common to move part of the logic outside Alfresco via CMIS or public APIs. \\[10pt]
+	\vspace{6pt}
+\textbf{Architecture} &
+The architecture is generally straightforward, typically using clusters and dedicated nodes for indexing and transformations. &
+Architectures differ widely and may include advanced patterns like proxies, hybrid clustered/unclustered layers, or repository sharding. \\[10pt]
+	\vspace{6pt}
+\textbf{Concurrency} &
+The number of concurrent users can be significant, so average and peak figures should be taken into account. &
+There are generally only a few concurrent users, but their think-time tends to be much shorter. \\[10pt]
+	\vspace{6pt}
+\textbf{Interfaces} &
+Primarily the Share interface, supplemented by SPP, CIFS, IMAP, WebDAV and CMIS (e.g. mobile apps). &
+The bulk of the load typically runs through public APIs like CMIS and custom REST endpoints built with Webscripts.\\[10pt]
+	\vspace{6pt}
+\textbf{Batch} &
+Batch activity is mainly driven by workflow tasks and standard Alfresco jobs. &
+Batch operations are significant, including injection processes (bulk or not), custom workflows and scheduled jobs. \\[6pt]
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Concurrent Users}
+
+The number of concurrent users is one of the most critical inputs for sizing. 
+Two systems with the same architecture can require completely different 
+sizing if their concurrency levels differ — and in some cases, different 
+concurrency profiles may even lead to different architectural choices.
+
+When gathering concurrency information, make sure to capture:
+
+\begin{itemize}
+	\item the number of concurrent users (including system users)
+	\item the average think-time associated with that concurrency level
+	\item and both the average and peak values.
+\end{itemize}
+
+One common issue is that “concurrent users” means very different things depending 
+on who you talk to. It’s important to align on a definition.
+In this document, we consider that a system with N concurrent users means that, 
+on average (\textit{over a given period (typically 30 to 100 seconds of think-time)}) the system receives requests from N distinct users.
+
+For this to be meaningful, the think-time used must be clearly stated. 
+If the think-time differs (shorter or longer), the concurrency figure usually needs 
+to be extrapolated before it can be compared to reference cases.
+
+\section{Response Time Requirements}
+Response time expectations are essential for sizing. The key value to consider is the expected response 
+time at peak concurrency, as this is when the system will be under the most stress.
+
+Scalability requirements may also include expectations around how response times should behave as the 
+system grows. This can involve variations in concurrency, repository size, architecture components and 
+other dynamic factors.
+Such requirements may justify scaling the platform up or out to handle short-term growth or to prevent 
+performance degradation. They may also require specific architectural decisions to ensure consistent 
+response times.
+
+\section{There Is No Perfect Formula}
+
+There is no universal formula that magically produces the exact sizing numbers for an Alfresco installation.
+Sizing and capacity planning depend on a wide range of factors that vary from one project to the next, such as:
+
+\begin{itemize}
+	\item number and types of customizations
+	\item external integrations
+	\item network topology
+	\item architectural choices
+	\item operating system specifics
+	\item database vendor
+	\item user behavior
+	\item other project specific considerations
+\end{itemize}
+
+Meaningful sizing values come only from dedicated benchmarking on a properly configured test environment 
+that mirrors production as closely as possible in both functional and load terms.
+That said, by analyzing each layer of the deployment, we can identify the factors that influence resource 
+consumption and use them as guidance for the sizing process.
+

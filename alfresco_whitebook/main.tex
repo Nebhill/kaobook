@@ -62,7 +62,7 @@
 % Load the package for hyperreferences
 \usepackage{kaorefs}
 
-\graphicspath{{examples/documentation/images/}{images/}} % Paths in which to look for images
+\graphicspath{{images/}} % Paths in which to look for images
 
 \makeindex[columns=3, title=Alphabetical Index, intoc] % Make LaTeX produce the files required to compile the index
 
@@ -74,6 +74,11 @@
 % Reset sidenote counter at chapters
 %\counterwithin*{sidenote}{chapter}
 
+% For colored tables
+\usepackage[table]{xcolor} 
+
+\definecolor{consultingBlue}{RGB}{0,85,150}
+
 %----------------------------------------------------------------------------------------
 
 \begin{document}
@@ -82,17 +87,16 @@
 %	BOOK INFORMATION
 %----------------------------------------------------------------------------------------
 
-\titlehead{The \texttt{kaobook} class}
-\subject{Use this document as a template}
+\titlehead{\texttt{Alfresco} consulting}
+\subject{White Paper}
 
-\title[Example and documentation of the {\normalfont\texttt{kaobook}} class]{Example and documentation \\ of the {\normalfont\texttt{kaobook}} class}
-\subtitle{Customise this page according to your needs}
+\title[Sizing your {\normalfont\texttt{ALFRESCO}} Installation]{Sizing your \\ {\normalfont\texttt{ALFRESCO}} Installation}
+\subtitle{Audience: Alfresco administrators and infrastructure architects.}
 
-%\author[Federico Marotta]{Federico Marotta\thanks{A \LaTeX\ lover}}
-\author[Federico Marotta]{Federico Marotta\thanks{A LaTeX lover}}
+\author[Nabil Laabid]{Nabil Laabid\thanks{All rights reserved}}
 \date{\today}
 
-\publishers{An Awesome Publisher}
+\publishers{Document version 1.0 }
 
 %----------------------------------------------------------------------------------------
 
@@ -153,8 +157,8 @@
 %----------------------------------------------------------------------------------------
 
 \dedication{
-	The harmony of the world is made manifest in Form and Number, and the heart and soul and all the poetry of Natural Philosophy are embodied in the concept of mathematical beauty.\\
-	\flushright -- D'Arcy Wentworth Thompson
+	This document applies a quantitative and predictive approach to the platform’s behavior: every assumption, workload and sizing decision is derived from verifiable and measurable models.\\
+	\flushright -- Nabil Laabid
 }
 
 %----------------------------------------------------------------------------------------
@@ -210,6 +214,14 @@
 \setchapterstyle{kao} % Choose the default chapter heading style
 
 \input{chapters/introduction.tex}
+
+\pagelayout{wide} % No margins
+\addpart{Functional \& Usage Inputs \\ (Key Sizing Drivers)}
+\pagelayout{margin} % Restore margins
+
+\input{chapters/usagepattern.tex}
+\input{chapters/contentrepository.tex}
+\input{chapters/integrationsurfaces.tex}
 
 \pagelayout{wide} % No margins
 \addpart{Class Options, Commands and Environments}

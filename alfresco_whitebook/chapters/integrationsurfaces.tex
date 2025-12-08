@@ -1,0 +1,47 @@
+\setchapterpreamble[u]{\margintoc}
+\chapter{Integration Surfaces and Extension Footprint}
+\labch{integration-surfaces}
+
+\section{Components, Protocols and APIs}
+
+When planning the sizing of an Alfresco deployment, it is important to identify which Alfresco components 
+will be used, which APIs the solution relies on, and which protocols are expected to be active.
+Some APIs and protocols require more resources than others, and that can influence how much the platform 
+needs to scale.
+
+Certain protocols tend to generate heavier load simply because of how they are designed. CIFS and IMAP 
+are two examples. They can put noticeable pressure on the system, even if the platform itself is not at 
+fault.
+Other access methods, such as FTP or WebDAV, are usually lighter and easier to handle, and often result 
+in smoother performance.
+
+From a sizing perspective, this topic is often less about raw numbers and more about guiding the 
+organization toward a balanced design that fits both their functional needs and their performance 
+expectations.
+
+\section{Customizations and Integrations}
+
+This area is one of the hardest to estimate early in a project. In fact, experience shows it is often 
+the main factor behind poor performance in real systems.
+This makes it a strong candidate for dedicated benchmarks and load testing in later phases of the project.
+
+All the usual recommendations apply: follow Alfresco coding best practices, review custom code early, 
+perform systematic unit and load testing, and ensure developers are properly trained.
+
+From a sizing point of view, the person responsible should focus on the most likely performance risks 
+based on the known solution requirements.
+If significant custom code is expected, the sizing should explicitly reflect this and include either 
+capacity for optimized custom code or additional scaling to compensate for the overhead.
+
+For heavily customized solutions, any initial sizing should be treated as a starting point for test 
+environments. The final production sizing should be validated through dedicated benchmarks that replicate 
+real production conditions as closely as possible.
+
+When discussing customizations, try to capture:
+
+\begin{itemize}
+	\item the planned customizations
+	\item their expected impact
+	\item the external systems involved
+	\item performance and optimization status of any existing custom code
+\end{itemize}
